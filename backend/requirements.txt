@@ -1,0 +1,8 @@
+Django==5.2.4
+djangorestframework==3.16.0
+django-filter==25.1
+psycopg[binary]==3.2.9
+python-decouple==3.8
+drf-spectacular==0.28.0
+redis==6.2.0
+celery==5.5.3
