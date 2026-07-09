@@ -1,6 +1,6 @@
 from django.urls import path
 
-from apps.timeline.views import TimelineEventListAPIView
+from apps.timeline.api.views import TimelineEventListAPIView
 
 app_name = "timeline"
 

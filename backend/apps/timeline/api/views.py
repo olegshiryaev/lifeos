@@ -1,8 +1,8 @@
 from rest_framework import permissions
 from rest_framework.generics import ListAPIView
 
-from apps.timeline.models import TimelineEvent
-from apps.timeline.serializers import TimelineEventSerializer
+from apps.timeline.api.serializers import TimelineEventSerializer
+from apps.timeline.selectors import TimelineEventSelector
 
 
 class TimelineEventListAPIView(ListAPIView):
@@ -10,4 +10,4 @@ class TimelineEventListAPIView(ListAPIView):
     permission_classes = (permissions.IsAuthenticated,)
 
     def get_queryset(self):
-        return TimelineEvent.objects.filter(user=self.request.user)
+        return TimelineEventSelector.for_user(self.request.user)

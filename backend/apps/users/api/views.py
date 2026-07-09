@@ -1,8 +1,8 @@
 from rest_framework import permissions
 from rest_framework.generics import RetrieveUpdateAPIView
 
+from apps.users.api.serializers import ProfileSerializer
 from apps.users.models import Profile
-from apps.users.serializers import ProfileSerializer
 
 
 class ProfileAPIView(RetrieveUpdateAPIView):

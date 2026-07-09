@@ -1,6 +1,6 @@
 from django.urls import path
 
-from apps.users.views import ProfileAPIView
+from apps.users.api.views import ProfileAPIView
 
 app_name = "users"
 

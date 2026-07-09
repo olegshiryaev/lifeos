@@ -23,8 +23,8 @@ def health_check(request):
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/health/", health_check, name="health_check"),
-    path("api/", include("apps.users.urls")),
-    path("api/", include("apps.timeline.urls")),
+    path("api/", include("apps.users.api.urls")),
+    path("api/", include("apps.timeline.api.urls")),
     path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
     path(
         "api/docs/",
