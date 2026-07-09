@@ -1,7 +1,18 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 
-from apps.users.models import User
+from apps.users.models import Profile, User
+
+
+class ProfileInline(admin.StackedInline):
+    model = Profile
+    can_delete = False
+    extra = 0
+    readonly_fields = (
+        "uuid",
+        "created_at",
+        "updated_at",
+    )
 
 
 @admin.register(User)
@@ -28,6 +39,7 @@ class CustomUserAdmin(UserAdmin):
         "last_name",
     )
     ordering = ("-date_joined",)
+    inlines = (ProfileInline,)
 
     readonly_fields = (
         "uuid",
@@ -48,4 +60,31 @@ class CustomUserAdmin(UserAdmin):
                 )
             },
         ),
+    )
+
+
+@admin.register(Profile)
+class ProfileAdmin(admin.ModelAdmin):
+    list_display = (
+        "user",
+        "display_name",
+        "timezone",
+        "language",
+        "measurement_system",
+        "height_cm",
+    )
+    list_filter = (
+        "language",
+        "measurement_system",
+        "timezone",
+    )
+    search_fields = (
+        "user__username",
+        "user__email",
+        "display_name",
+    )
+    readonly_fields = (
+        "uuid",
+        "created_at",
+        "updated_at",
     )

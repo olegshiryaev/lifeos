@@ -29,7 +29,7 @@ INSTALLED_APPS = [
     "django_filters",
     "drf_spectacular",
     # Local apps
-    "apps.users",
+    "apps.users.apps.UsersConfig",
 ]
 
 
