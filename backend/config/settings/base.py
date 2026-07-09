@@ -31,6 +31,7 @@ INSTALLED_APPS = [
     # Local apps
     "apps.users.apps.UsersConfig",
     "apps.timeline.apps.TimelineConfig",
+    "apps.planning.apps.PlanningConfig",
 ]
 
 

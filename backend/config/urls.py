@@ -25,6 +25,7 @@ urlpatterns = [
     path("api/health/", health_check, name="health_check"),
     path("api/", include("apps.users.api.urls")),
     path("api/", include("apps.timeline.api.urls")),
+    path("api/", include("apps.planning.api.urls")),
     path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
     path(
         "api/docs/",
