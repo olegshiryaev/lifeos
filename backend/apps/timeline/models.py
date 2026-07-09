@@ -8,6 +8,12 @@ class TimelineEvent(BaseModel):
     class EventType(models.TextChoices):
         PROFILE_CREATED = "profile.created", "Профиль создан"
         PROFILE_UPDATED = "profile.updated", "Профиль обновлён"
+
+        GOAL_CREATED = "goal.created", "Цель создана"
+        GOAL_UPDATED = "goal.updated", "Цель обновлена"
+        GOAL_COMPLETED = "goal.completed", "Цель завершена"
+        GOAL_CANCELED = "goal.canceled", "Цель отменена"
+
         SYSTEM = "system", "Системное событие"
 
     user = models.ForeignKey(

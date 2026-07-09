@@ -31,7 +31,7 @@ class GoalService:
         TimelineService.record(
             user=user,
             actor=user,
-            event_type=TimelineEvent.EventType.SYSTEM,
+            event_type=TimelineEvent.EventType.GOAL_CREATED,
             title="Создана цель",
             description=goal.title,
             payload={
@@ -65,7 +65,7 @@ class GoalService:
             TimelineService.record(
                 user=goal.user,
                 actor=actor,
-                event_type=TimelineEvent.EventType.SYSTEM,
+                event_type=TimelineEvent.EventType.GOAL_COMPLETED,
                 title="Цель завершена",
                 description=goal.title,
                 payload={
