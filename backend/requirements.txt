@@ -6,3 +6,6 @@ python-decouple==3.8
 drf-spectacular==0.28.0
 redis==6.2.0
 celery==5.5.3
+ruff==0.12.4
+pytest==8.4.1
+pytest-django==4.11.1
