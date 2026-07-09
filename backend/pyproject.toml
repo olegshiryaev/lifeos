@@ -1,6 +1,10 @@
 [tool.ruff]
 line-length = 88
 target-version = "py313"
+exclude = [
+    "*/migrations/*.py",
+    "**/migrations/*.py",
+]
 
 [tool.ruff.lint]
 select = [
