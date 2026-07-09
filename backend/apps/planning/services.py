@@ -4,9 +4,9 @@ from django.db import transaction
 from django.utils import timezone
 
 from apps.planning.models import Goal
-from apps.timeline.models import TimelineEvent
 from apps.timeline.services import TimelineService
 from apps.users.models import User
+from common.events import GoalCompletedEvent, GoalCreatedEvent
 
 
 class GoalService:
@@ -28,16 +28,17 @@ class GoalService:
             deadline=deadline,
         )
 
-        TimelineService.record(
-            user=user,
-            actor=user,
-            event_type=TimelineEvent.EventType.GOAL_CREATED,
-            title="Создана цель",
-            description=goal.title,
-            payload={
-                "goal_uuid": str(goal.uuid),
-                "category": goal.category,
-            },
+        TimelineService.record_domain_event(
+            GoalCreatedEvent(
+                user=user,
+                actor=user,
+                title="Создана цель",
+                description=goal.title,
+                payload={
+                    "goal_uuid": str(goal.uuid),
+                    "category": goal.category,
+                },
+            )
         )
 
         return goal
@@ -62,16 +63,17 @@ class GoalService:
         ):
             goal.completed_at = timezone.now()
 
-            TimelineService.record(
-                user=goal.user,
-                actor=actor,
-                event_type=TimelineEvent.EventType.GOAL_COMPLETED,
-                title="Цель завершена",
-                description=goal.title,
-                payload={
-                    "goal_uuid": str(goal.uuid),
-                    "category": goal.category,
-                },
+            TimelineService.record_domain_event(
+                GoalCompletedEvent(
+                    user=goal.user,
+                    actor=actor,
+                    title="Цель завершена",
+                    description=goal.title,
+                    payload={
+                        "goal_uuid": str(goal.uuid),
+                        "category": goal.category,
+                    },
+                )
             )
 
         goal.save()
