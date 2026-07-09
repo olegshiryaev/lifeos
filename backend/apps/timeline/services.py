@@ -1,4 +1,7 @@
+from typing import Any
+
 from django.contrib.auth import get_user_model
+from django.db import transaction
 from django.utils import timezone
 
 from apps.timeline.models import TimelineEvent
@@ -8,6 +11,7 @@ User = get_user_model()
 
 class TimelineService:
     @staticmethod
+    @transaction.atomic
     def record(
         *,
         user: User,
@@ -15,7 +19,7 @@ class TimelineService:
         title: str,
         actor: User | None = None,
         description: str = "",
-        payload: dict | None = None,
+        payload: dict[str, Any] | None = None,
     ) -> TimelineEvent:
         return TimelineEvent.objects.create(
             user=user,

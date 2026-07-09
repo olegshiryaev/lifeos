@@ -1,3 +1,6 @@
+from typing import Any
+
+from django.db import transaction
 from django.utils import timezone
 
 from apps.planning.models import Goal
@@ -8,13 +11,14 @@ from apps.users.models import User
 
 class GoalService:
     @staticmethod
+    @transaction.atomic
     def create_goal(
         *,
         user: User,
         title: str,
         description: str = "",
         category: str = Goal.Category.OTHER,
-        deadline=None,
+        deadline: Any = None,
     ) -> Goal:
         goal = Goal.objects.create(
             user=user,
@@ -39,11 +43,12 @@ class GoalService:
         return goal
 
     @staticmethod
+    @transaction.atomic
     def update_goal(
         *,
         goal: Goal,
         actor: User,
-        **data,
+        **data: Any,
     ) -> Goal:
         old_status = goal.status
 
