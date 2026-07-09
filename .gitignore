@@ -14,3 +14,5 @@ __pycache__/
 
 backend/staticfiles/
 backend/media/
+backend/.pytest_cache/
+backend/.ruff_cache/
