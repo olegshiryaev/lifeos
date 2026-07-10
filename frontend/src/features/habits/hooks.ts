@@ -1,19 +1,55 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { createHabit, getHabits } from "./api";
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
+
+import {
+  createHabit,
+  getHabits,
+  updateHabit,
+} from "./api";
+import type { UpdateHabitPayload } from "./types";
+
+async function invalidateHabitQueries(
+  queryClient: ReturnType<typeof useQueryClient>,
+) {
+  await Promise.all([
+    queryClient.invalidateQueries({
+      queryKey: ["habits"],
+    }),
+    queryClient.invalidateQueries({
+      queryKey: ["home", "dashboard"],
+    }),
+  ]);
+}
 
 export function useHabits() {
-  return useQuery({ queryKey: ["habits"], queryFn: getHabits });
+  return useQuery({
+    queryKey: ["habits"],
+    queryFn: getHabits,
+  });
 }
 
 export function useCreateHabit() {
   const queryClient = useQueryClient();
+
   return useMutation({
     mutationFn: createHabit,
     onSuccess: async () => {
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ["habits"] }),
-        queryClient.invalidateQueries({ queryKey: ["home", "dashboard"] }),
-      ]);
+      await invalidateHabitQueries(queryClient);
+    },
+  });
+}
+
+export function useUpdateHabit(habitUuid: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (payload: UpdateHabitPayload) =>
+      updateHabit(habitUuid, payload),
+    onSuccess: async () => {
+      await invalidateHabitQueries(queryClient);
     },
   });
 }

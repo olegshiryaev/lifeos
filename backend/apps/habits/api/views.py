@@ -5,7 +5,11 @@ from apps.habits.selectors import HabitSelector
 
 
 class HabitViewSet(
-    mixins.CreateModelMixin, mixins.ListModelMixin, viewsets.GenericViewSet
+    mixins.CreateModelMixin,
+    mixins.ListModelMixin,
+    mixins.RetrieveModelMixin,
+    mixins.UpdateModelMixin,
+    viewsets.GenericViewSet,
 ):
     serializer_class = HabitSerializer
     permission_classes = (permissions.IsAuthenticated,)

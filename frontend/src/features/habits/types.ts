@@ -1,5 +1,14 @@
-export type HabitType = "boolean" | "counter" | "number" | "duration" | "rating";
-export type HabitScheduleType = "every_day" | "weekdays" | "custom";
+export type HabitType =
+  | "boolean"
+  | "counter"
+  | "number"
+  | "duration"
+  | "rating";
+
+export type HabitScheduleType =
+  | "every_day"
+  | "weekdays"
+  | "custom";
 
 export interface Habit {
   uuid: string;
@@ -15,7 +24,7 @@ export interface Habit {
   updated_at: string;
 }
 
-export interface CreateHabitPayload {
+export interface HabitFormValues {
   title: string;
   description: string;
   habit_type: HabitType;
@@ -24,6 +33,10 @@ export interface CreateHabitPayload {
   target_value: string | null;
   unit: string;
 }
+
+export type CreateHabitPayload = HabitFormValues;
+
+export type UpdateHabitPayload = Partial<HabitFormValues>;
 
 export interface PaginatedHabits {
   count: number;
