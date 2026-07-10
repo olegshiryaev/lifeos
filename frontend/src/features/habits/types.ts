@@ -54,3 +54,12 @@ export interface PaginatedHabits {
   previous: string | null;
   results: Habit[];
 }
+
+export interface TodayHabits {
+  date: string;
+  total: number;
+  completed: number;
+  remaining: number;
+  completion_rate: number;
+  habits: Habit[];
+}

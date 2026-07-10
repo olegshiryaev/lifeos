@@ -9,11 +9,16 @@ import type {
   Habit,
   HabitEntry,
   PaginatedHabits,
+  TodayHabits,
   UpdateHabitPayload,
 } from "./types";
 
 export function getHabits(): Promise<PaginatedHabits> {
   return apiGet<PaginatedHabits>("/habits/");
+}
+
+export function getTodayHabits(): Promise<TodayHabits> {
+  return apiGet<TodayHabits>("/habits/today/");
 }
 
 export function createHabit(

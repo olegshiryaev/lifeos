@@ -8,6 +8,7 @@ import {
   completeHabit,
   createHabit,
   getHabits,
+  getTodayHabits,
   updateHabit,
 } from "./api";
 import type { UpdateHabitPayload } from "./types";
@@ -18,6 +19,9 @@ async function invalidateHabitQueries(
   await Promise.all([
     queryClient.invalidateQueries({
       queryKey: ["habits"],
+    }),
+    queryClient.invalidateQueries({
+      queryKey: ["habits", "today"],
     }),
     queryClient.invalidateQueries({
       queryKey: ["home", "dashboard"],
@@ -32,6 +36,13 @@ export function useHabits() {
   return useQuery({
     queryKey: ["habits"],
     queryFn: getHabits,
+  });
+}
+
+export function useTodayHabits() {
+  return useQuery({
+    queryKey: ["habits", "today"],
+    queryFn: getTodayHabits,
   });
 }
 
