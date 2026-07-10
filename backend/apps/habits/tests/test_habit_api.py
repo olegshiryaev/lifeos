@@ -1,0 +1,56 @@
+import pytest
+from django.urls import reverse
+
+from apps.habits.models import Habit
+from apps.users.models import User
+
+
+@pytest.fixture
+def user():
+    return User.objects.create_user(
+        username="oleg",
+        email="oleg@example.com",
+        password="test-password",
+    )
+
+
+@pytest.mark.django_db
+def test_create_habit_api(client, user):
+    client.force_login(user)
+    response = client.post(
+        reverse("habits:habit-list"),
+        data={
+            "title": "Читать книгу",
+            "description": "Минимум 20 минут",
+            "habit_type": "duration",
+            "schedule_type": "every_day",
+            "target_value": "20",
+            "unit": "мин",
+        },
+        content_type="application/json",
+    )
+    assert response.status_code == 201
+    assert response.json()["title"] == "Читать книгу"
+    assert Habit.objects.filter(user=user, title="Читать книгу").exists()
+
+
+@pytest.mark.django_db
+def test_list_returns_only_current_user_habits(client, user):
+    other_user = User.objects.create_user(
+        username="other",
+        email="other@example.com",
+        password="test-password",
+    )
+    Habit.objects.create(user=user, title="Моя привычка")
+    Habit.objects.create(user=other_user, title="Чужая привычка")
+    client.force_login(user)
+    response = client.get(reverse("habits:habit-list"))
+    assert response.status_code == 200
+    assert response.json()["count"] == 1
+    assert response.json()["results"][0]["title"] == "Моя привычка"
+
+
+@pytest.mark.django_db
+def test_anonymous_user_cannot_access_habits(client):
+    response = client.get(reverse("habits:habit-list"))
+    assert response.status_code in {401, 403}
