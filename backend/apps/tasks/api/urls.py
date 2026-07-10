@@ -5,6 +5,6 @@ from apps.tasks.api.views import TaskViewSet
 app_name = "tasks"
 
 router = DefaultRouter()
-router.register("tasks/", TaskViewSet, basename="task")
+router.register("tasks", TaskViewSet, basename="task")
 
 urlpatterns = router.urls
