@@ -77,7 +77,10 @@ class TaskSerializer(serializers.ModelSerializer):
         )
 
     def update(self, instance, validated_data):
-        goal_uuid = validated_data.pop("goal_uuid", serializers.empty)
+        goal_uuid = validated_data.pop(
+            "goal_uuid",
+            serializers.empty,
+        )
 
         if goal_uuid is not serializers.empty:
             validated_data["goal"] = (
@@ -94,3 +97,16 @@ class TaskSerializer(serializers.ModelSerializer):
             actor=self.context["request"].user,
             **validated_data,
         )
+
+
+class TaskReopenSerializer(serializers.Serializer):
+    status = serializers.ChoiceField(
+        choices=(
+            Task.Status.INBOX,
+            Task.Status.PLANNED,
+            Task.Status.TODAY,
+            Task.Status.IN_PROGRESS,
+        ),
+        default=Task.Status.INBOX,
+        required=False,
+    )

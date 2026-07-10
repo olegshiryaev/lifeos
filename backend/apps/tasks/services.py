@@ -11,6 +11,7 @@ from apps.users.models import User
 from common.events import (
     TaskCompletedEvent,
     TaskCreatedEvent,
+    TaskDeletedEvent,
     TaskMovedToTodayEvent,
     TaskUpdatedEvent,
 )
@@ -29,8 +30,10 @@ class TaskService:
         due_date: date | None = None,
         goal: Goal | None = None,
     ) -> Task:
-        if goal is not None and goal.user_id != user.id:
-            raise ValueError("Task goal must belong to the same user.")
+        TaskService._validate_goal_owner(
+            goal=goal,
+            user=user,
+        )
 
         task = Task.objects.create(
             user=user,
@@ -64,8 +67,11 @@ class TaskService:
     ) -> Task:
         goal = data.get("goal")
 
-        if goal is not None and goal.user_id != task.user_id:
-            raise ValueError("Task goal must belong to the same user.")
+        if "goal" in data:
+            TaskService._validate_goal_owner(
+                goal=goal,
+                user=task.user,
+            )
 
         protected_fields = {
             "user",
@@ -81,21 +87,23 @@ class TaskService:
                 setattr(task, field, value)
                 changed_fields.append(field)
 
-        if changed_fields:
-            task.save(update_fields=[*changed_fields, "updated_at"])
+        if not changed_fields:
+            return task
 
-            TimelineService.record_domain_event(
-                TaskUpdatedEvent(
-                    user=task.user,
-                    actor=actor,
-                    title="Задача обновлена",
-                    description=task.title,
-                    payload={
-                        **TaskService._event_payload(task),
-                        "changed_fields": changed_fields,
-                    },
-                )
+        task.save(update_fields=[*changed_fields, "updated_at"])
+
+        TimelineService.record_domain_event(
+            TaskUpdatedEvent(
+                user=task.user,
+                actor=actor,
+                title="Задача обновлена",
+                description=task.title,
+                payload={
+                    **TaskService._event_payload(task),
+                    "changed_fields": changed_fields,
+                },
             )
+        )
 
         return task
 
@@ -133,6 +141,59 @@ class TaskService:
 
     @staticmethod
     @transaction.atomic
+    def reopen_task(
+        *,
+        task: Task,
+        actor: User,
+        status: str = Task.Status.INBOX,
+    ) -> Task:
+        allowed_statuses = {
+            Task.Status.INBOX,
+            Task.Status.PLANNED,
+            Task.Status.TODAY,
+            Task.Status.IN_PROGRESS,
+        }
+
+        if status not in allowed_statuses:
+            raise ValueError("Invalid reopen status.")
+
+        if (
+            task.status != Task.Status.COMPLETED
+            and task.completed_at is None
+            and task.status == status
+        ):
+            return task
+
+        task.status = status
+        task.completed_at = None
+        task.save(
+            update_fields=[
+                "status",
+                "completed_at",
+                "updated_at",
+            ]
+        )
+
+        TimelineService.record_domain_event(
+            TaskUpdatedEvent(
+                user=task.user,
+                actor=actor,
+                title="Задача переоткрыта",
+                description=task.title,
+                payload={
+                    **TaskService._event_payload(task),
+                    "changed_fields": [
+                        "status",
+                        "completed_at",
+                    ],
+                },
+            )
+        )
+
+        return task
+
+    @staticmethod
+    @transaction.atomic
     def move_to_today(
         *,
         task: Task,
@@ -141,6 +202,9 @@ class TaskService:
     ) -> Task:
         if task.status == Task.Status.COMPLETED:
             raise ValueError("Completed task must be reopened first.")
+
+        if task.status == Task.Status.TODAY and task.due_date == current_date:
+            return task
 
         task.status = Task.Status.TODAY
         task.due_date = current_date
@@ -175,8 +239,13 @@ class TaskService:
         if task.status == Task.Status.COMPLETED:
             raise ValueError("Completed task must be reopened first.")
 
+        tomorrow = current_date + timedelta(days=1)
+
+        if task.status == Task.Status.PLANNED and task.due_date == tomorrow:
+            return task
+
         task.status = Task.Status.PLANNED
-        task.due_date = current_date + timedelta(days=1)
+        task.due_date = tomorrow
         task.save(
             update_fields=[
                 "status",
@@ -191,11 +260,89 @@ class TaskService:
                 actor=actor,
                 title="Задача перенесена на завтра",
                 description=task.title,
-                payload=TaskService._event_payload(task),
+                payload={
+                    **TaskService._event_payload(task),
+                    "changed_fields": [
+                        "status",
+                        "due_date",
+                    ],
+                },
             )
         )
 
         return task
+
+    @staticmethod
+    @transaction.atomic
+    def cancel_task(
+        *,
+        task: Task,
+        actor: User,
+    ) -> Task:
+        if task.status == Task.Status.CANCELLED:
+            return task
+
+        task.status = Task.Status.CANCELLED
+        task.completed_at = None
+        task.save(
+            update_fields=[
+                "status",
+                "completed_at",
+                "updated_at",
+            ]
+        )
+
+        TimelineService.record_domain_event(
+            TaskUpdatedEvent(
+                user=task.user,
+                actor=actor,
+                title="Задача отменена",
+                description=task.title,
+                payload={
+                    **TaskService._event_payload(task),
+                    "changed_fields": [
+                        "status",
+                        "completed_at",
+                    ],
+                },
+            )
+        )
+
+        return task
+
+    @staticmethod
+    @transaction.atomic
+    def delete_task(
+        *,
+        task: Task,
+        actor: User,
+    ) -> None:
+        payload = TaskService._event_payload(task)
+        user = task.user
+        title = task.title
+
+        task.delete()
+
+        TimelineService.record_domain_event(
+            TaskDeletedEvent(
+                user=user,
+                actor=actor,
+                title="Задача удалена",
+                description=title,
+                payload=payload,
+            )
+        )
+
+    @staticmethod
+    def _validate_goal_owner(
+        *,
+        goal: Goal | None,
+        user: User,
+    ) -> None:
+        if goal is not None and goal.user_id != user.id:
+            raise ValueError(
+                "Task goal must belong to the same user.",
+            )
 
     @staticmethod
     def _event_payload(task: Task) -> dict[str, Any]:

@@ -41,3 +41,8 @@ class TaskCompletedEvent(DomainEvent):
 @dataclass(frozen=True, kw_only=True)
 class TaskMovedToTodayEvent(DomainEvent):
     event_type: str = "task.moved_to_today"
+
+
+@dataclass(frozen=True, kw_only=True)
+class TaskDeletedEvent(DomainEvent):
+    event_type: str = "task.deleted"
