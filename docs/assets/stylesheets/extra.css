@@ -1,0 +1,22 @@
+:root {
+  --md-primary-fg-color: #0f172a;
+  --md-accent-fg-color: #2563eb;
+}
+
+.md-typeset h1 {
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.md-typeset h2 {
+  margin-top: 2em;
+}
+
+.md-typeset blockquote {
+  border-left-color: #2563eb;
+}
+
+.md-typeset .grid.cards > ul > li,
+.md-typeset .grid.cards > ol > li {
+  border-radius: 1rem;
+}

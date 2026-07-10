@@ -1,0 +1,76 @@
+site_name: LifeOS Documentation
+site_description: Product, architecture and engineering documentation for LifeOS.
+site_author: LifeOS Team
+site_url: http://localhost:8001/
+
+docs_dir: docs
+site_dir: site
+
+theme:
+  name: material
+  language: ru
+  features:
+    - navigation.instant
+    - navigation.tracking
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      toggle:
+        icon: material/brightness-7
+        name: Переключить на тёмную тему
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle:
+        icon: material/brightness-4
+        name: Переключить на светлую тему
+
+plugins:
+  - search:
+      lang:
+        - ru
+        - en
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - def_list
+  - footnotes
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.snippets
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+extra_css:
+  - assets/stylesheets/extra.css
+
+nav:
+  - Главная: index.md
+  - Blueprint:
+      - Обзор: blueprint/index.md
+      - Манифест: blueprint/manifesto.md
+      - Продуктовые принципы: blueprint/product-principles.md
+      - Принципы пользовательского опыта: blueprint/experience-principles.md
+  - Архитектура:
+      - Обзор: architecture/index.md
+  - ADR:
+      - Обзор: adr/index.md
+  - EPIC:
+      - Обзор: epics/index.md
+  - Релизы:
+      - Обзор: releases/index.md
