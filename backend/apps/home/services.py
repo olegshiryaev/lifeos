@@ -11,9 +11,9 @@ from apps.home.contracts import (
     TodayCard,
 )
 from apps.planning.selectors import GoalSelector
+from apps.tasks.selectors import TaskSelector
 from apps.timeline.selectors import TimelineEventSelector
 from apps.users.models import User
-
 
 _WEEKDAYS_RU = (
     "Понедельник",
@@ -37,9 +37,12 @@ class HomeService:
         goals_count = active_goals_count + completed_goals_count
 
         completion_rate = (
-            round(completed_goals_count / goals_count * 100)
-            if goals_count
-            else 0
+            round(completed_goals_count / goals_count * 100) if goals_count else 0
+        )
+
+        task_summary = TaskSelector.summary_for_user(
+            user,
+            current_date=current_date,
         )
 
         timeline = tuple(
@@ -49,7 +52,10 @@ class HomeService:
                 event_type=event.event_type,
                 occurred_at=event.occurred_at,
             )
-            for event in TimelineEventSelector.latest_for_user(user, limit=10)
+            for event in TimelineEventSelector.latest_for_user(
+                user,
+                limit=10,
+            )
         )
 
         return HomeDashboard(
@@ -62,7 +68,11 @@ class HomeService:
                 weekday=_WEEKDAYS_RU[current_date.weekday()],
             ),
             focus=FocusCard(),
-            today=TodayCard(),
+            today=TodayCard(
+                tasks=task_summary["today"],
+                events=0,
+                habits=0,
+            ),
             goals=GoalsCard(
                 active=active_goals_count,
                 completed=completed_goals_count,

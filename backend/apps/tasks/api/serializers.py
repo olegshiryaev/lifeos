@@ -44,6 +44,17 @@ class TaskSerializer(serializers.ModelSerializer):
             "updated_at",
         )
 
+    def validate_status(self, value):
+        if value in {
+            Task.Status.COMPLETED,
+            Task.Status.CANCELLED,
+        }:
+            raise serializers.ValidationError(
+                "Используйте отдельное доменное действие.",
+            )
+
+        return value
+
     def validate_goal_uuid(self, value):
         if value is None:
             return None
@@ -110,3 +121,26 @@ class TaskReopenSerializer(serializers.Serializer):
         default=Task.Status.INBOX,
         required=False,
     )
+
+
+class TaskSummarySerializer(serializers.Serializer):
+    inbox = serializers.IntegerField(min_value=0)
+    today = serializers.IntegerField(min_value=0)
+    overdue = serializers.IntegerField(min_value=0)
+    completed_today = serializers.IntegerField(min_value=0)
+
+
+class TaskTodaySerializer(serializers.Serializer):
+    overdue = TaskSerializer(many=True)
+    focus = TaskSerializer(allow_null=True)
+    tasks = TaskSerializer(many=True)
+    completed = TaskSerializer(many=True)
+
+
+class TaskUpcomingDaySerializer(serializers.Serializer):
+    date = serializers.DateField()
+    tasks = TaskSerializer(many=True)
+
+
+class TaskUpcomingSerializer(serializers.Serializer):
+    days = TaskUpcomingDaySerializer(many=True)
