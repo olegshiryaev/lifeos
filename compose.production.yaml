@@ -1,9 +1,10 @@
+name: lifeos-production
+
 services:
   backend:
     build:
       context: .
       dockerfile: infrastructure/docker/backend/Dockerfile.prod
-    container_name: lifeos_backend
     restart: unless-stopped
     env_file:
       - .env.production
@@ -40,7 +41,6 @@ services:
       dockerfile: infrastructure/docker/frontend/Dockerfile.prod
       args:
         VITE_API_BASE_URL: /api
-    container_name: lifeos_frontend
     restart: unless-stopped
     ports:
       - "${LIFEOS_HTTP_PORT:-8080}:80"
@@ -55,7 +55,6 @@ services:
 
   postgres:
     image: postgres:17-alpine
-    container_name: lifeos_postgres
     restart: unless-stopped
     env_file:
       - .env.production
@@ -75,7 +74,6 @@ services:
 
   redis:
     image: redis:7-alpine
-    container_name: lifeos_redis
     restart: unless-stopped
     command:
       [
@@ -90,7 +88,12 @@ services:
     volumes:
       - lifeos_redis_data:/data
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test:
+        [
+          "CMD",
+          "redis-cli",
+          "ping",
+        ]
       interval: 10s
       timeout: 5s
       retries: 5
