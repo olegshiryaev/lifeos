@@ -1,5 +1,7 @@
 import { CirclePlus } from "lucide-react";
 
+import { formatHomeDate } from "@/lib/date";
+
 import type { GreetingCard } from "../types";
 
 interface GreetingHeaderProps {
@@ -23,11 +25,12 @@ export function GreetingHeader({
         </h1>
 
         <p className="mt-2 text-base text-slate-500">
-          {greeting.weekday}, {greeting.date}
+          {greeting.weekday}, {formatHomeDate(greeting.date)}
         </p>
       </div>
 
       <button
+        aria-haspopup="dialog"
         className="inline-flex items-center justify-center gap-2 rounded-2xl bg-slate-950 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800"
         onClick={onQuickAdd}
         type="button"

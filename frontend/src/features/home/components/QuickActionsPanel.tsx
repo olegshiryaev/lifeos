@@ -6,7 +6,7 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { CreateGoalForm } from "@/features/goals/components/CreateGoalForm";
 
@@ -16,6 +16,7 @@ interface QuickActionsPanelProps {
   actions: QuickAction[];
   isOpen: boolean;
   onClose: () => void;
+  onGoalCreated: () => void;
 }
 
 interface ActionAppearance {
@@ -48,9 +49,32 @@ export function QuickActionsPanel({
   actions,
   isOpen,
   onClose,
+  onGoalCreated,
 }: QuickActionsPanelProps) {
-  const [activeView, setActiveView] =
-    useState<ActiveView>("menu");
+  const [activeView, setActiveView] = useState<ActiveView>("menu");
+
+  useEffect(() => {
+    if (!isOpen) {
+      return;
+    }
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setActiveView("menu");
+        onClose();
+      }
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isOpen, onClose]);
 
   if (!isOpen) {
     return null;
@@ -67,6 +91,12 @@ export function QuickActionsPanel({
     }
   }
 
+  function handleGoalCreated() {
+    setActiveView("menu");
+    onGoalCreated();
+    onClose();
+  }
+
   return (
     <div className="fixed inset-0 z-[60]">
       <button
@@ -76,7 +106,12 @@ export function QuickActionsPanel({
         type="button"
       />
 
-      <section className="absolute inset-x-0 bottom-0 max-h-[92vh] overflow-y-auto rounded-t-[2rem] bg-white p-5 shadow-2xl sm:inset-y-0 sm:left-auto sm:w-[440px] sm:max-h-none sm:rounded-none sm:p-7">
+      <section
+        aria-labelledby="quick-actions-title"
+        aria-modal="true"
+        className="absolute inset-x-0 bottom-0 max-h-[92vh] overflow-y-auto rounded-t-[2rem] bg-white p-5 shadow-2xl sm:inset-y-0 sm:left-auto sm:w-[440px] sm:max-h-none sm:rounded-none sm:p-7"
+        role="dialog"
+      >
         <header className="flex items-start justify-between gap-4">
           <div className="flex min-w-0 items-start gap-3">
             {activeView !== "menu" && (
@@ -95,7 +130,10 @@ export function QuickActionsPanel({
                 Quick Add
               </p>
 
-              <h2 className="mt-1 text-2xl font-semibold tracking-tight text-slate-950">
+              <h2
+                className="mt-1 text-2xl font-semibold tracking-tight text-slate-950"
+                id="quick-actions-title"
+              >
                 {activeView === "goal"
                   ? "Новая цель"
                   : "Что добавить?"}
@@ -116,15 +154,14 @@ export function QuickActionsPanel({
         {activeView === "goal" ? (
           <CreateGoalForm
             onCancel={() => setActiveView("menu")}
-            onSuccess={closePanel}
+            onSuccess={handleGoalCreated}
           />
         ) : (
           <div className="mt-8 space-y-3">
             {actions.map((action) => {
               const appearance = actionAppearance[action.type];
               const Icon = appearance?.icon ?? NotebookPen;
-              const isAvailable =
-                appearance?.isAvailable ?? false;
+              const isAvailable = appearance?.isAvailable ?? false;
 
               return (
                 <button

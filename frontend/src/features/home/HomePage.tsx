@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+
+import { Toast } from "@/components/Toast";
 
 import { FocusWidget } from "./components/FocusWidget";
 import { GoalsWidget } from "./components/GoalsWidget";
@@ -11,7 +13,20 @@ import { useHomeDashboard } from "./useHomeDashboard";
 
 export function HomePage() {
   const [isQuickActionsOpen, setIsQuickActionsOpen] = useState(false);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const dashboardQuery = useHomeDashboard();
+
+  useEffect(() => {
+    if (!successMessage) {
+      return;
+    }
+
+    const timeoutId = window.setTimeout(() => {
+      setSuccessMessage(null);
+    }, 3500);
+
+    return () => window.clearTimeout(timeoutId);
+  }, [successMessage]);
 
   if (dashboardQuery.isPending) {
     return (
@@ -30,9 +45,11 @@ export function HomePage() {
           <h1 className="text-xl font-semibold text-slate-900">
             Не удалось загрузить Home
           </h1>
+
           <p className="mt-2 text-sm leading-6 text-slate-500">
             Проверь авторизацию и доступность backend API.
           </p>
+
           <button
             className="mt-5 rounded-2xl bg-slate-900 px-4 py-2.5 text-sm font-medium text-white"
             onClick={() => dashboardQuery.refetch()}
@@ -69,7 +86,17 @@ export function HomePage() {
         actions={dashboard.quick_actions}
         isOpen={isQuickActionsOpen}
         onClose={() => setIsQuickActionsOpen(false)}
+        onGoalCreated={() =>
+          setSuccessMessage("Цель создана и добавлена в Timeline.")
+        }
       />
+
+      {successMessage && (
+        <Toast
+          message={successMessage}
+          onClose={() => setSuccessMessage(null)}
+        />
+      )}
     </>
   );
 }

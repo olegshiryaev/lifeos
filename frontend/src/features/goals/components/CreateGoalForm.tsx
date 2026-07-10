@@ -38,20 +38,19 @@ function getApiErrorMessage(error: unknown): string {
     return "Не удалось создать цель. Попробуй ещё раз.";
   }
 
-  const messages = Object.values(error.payload)
-    .flatMap((value) => {
-      if (Array.isArray(value)) {
-        return value.filter(
-          (item): item is string => typeof item === "string",
-        );
-      }
+  const messages = Object.values(error.payload).flatMap((value) => {
+    if (Array.isArray(value)) {
+      return value.filter(
+        (item): item is string => typeof item === "string",
+      );
+    }
 
-      if (typeof value === "string") {
-        return [value];
-      }
+    if (typeof value === "string") {
+      return [value];
+    }
 
-      return [];
-    });
+    return [];
+  });
 
   return messages[0] ?? "Не удалось создать цель. Попробуй ещё раз.";
 }
@@ -64,8 +63,7 @@ export function CreateGoalForm({
 
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-  const [category, setCategory] =
-    useState<GoalCategory>("other");
+  const [category, setCategory] = useState<GoalCategory>("other");
   const [deadline, setDeadline] = useState("");
 
   async function handleSubmit(
@@ -80,8 +78,12 @@ export function CreateGoalForm({
       deadline: deadline || null,
     };
 
-    await createGoalMutation.mutateAsync(payload);
-    onSuccess();
+    try {
+      await createGoalMutation.mutateAsync(payload);
+      onSuccess();
+    } catch {
+      // Mutation state renders the API error below.
+    }
   }
 
   return (
@@ -154,7 +156,11 @@ export function CreateGoalForm({
       </label>
 
       {createGoalMutation.isError && (
-        <div className="rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div
+          aria-live="polite"
+          className="rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-700"
+          role="alert"
+        >
           {getApiErrorMessage(createGoalMutation.error)}
         </div>
       )}
@@ -171,9 +177,7 @@ export function CreateGoalForm({
 
         <button
           className="inline-flex items-center justify-center gap-2 rounded-2xl bg-slate-950 px-4 py-3 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
-          disabled={
-            createGoalMutation.isPending || !title.trim()
-          }
+          disabled={createGoalMutation.isPending || !title.trim()}
           type="submit"
         >
           {createGoalMutation.isPending && (
