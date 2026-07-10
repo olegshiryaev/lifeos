@@ -71,11 +71,17 @@ nav:
       - Глоссарий: blueprint/glossary.md
       - Язык интерфейса: blueprint/design-language.md
       - Планка качества: blueprint/quality-bar.md
+      - Roadmap: blueprint/roadmap.md
+      - Процесс релизов: blueprint/release-process.md
+      - Definition of Done: blueprint/definition-of-done.md
+      - Что мы не строим: blueprint/what-we-will-not-build.md
   - Архитектура:
       - Обзор: architecture/index.md
   - ADR:
       - Обзор: adr/index.md
+      - ADR-000 — Основание проекта: adr/ADR-000-project-foundation.md
   - EPIC:
       - Обзор: epics/index.md
   - Релизы:
       - Обзор: releases/index.md
+      - Blueprint v1.0: releases/blueprint-v1.0.md
