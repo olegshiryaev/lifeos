@@ -1,10 +1,14 @@
 import {
+  ArrowLeft,
   Goal,
   ListTodo,
   NotebookPen,
   X,
   type LucideIcon,
 } from "lucide-react";
+import { useState } from "react";
+
+import { CreateGoalForm } from "@/features/goals/components/CreateGoalForm";
 
 import type { QuickAction } from "../types";
 
@@ -20,6 +24,8 @@ interface ActionAppearance {
   isAvailable: boolean;
 }
 
+type ActiveView = "menu" | "goal";
+
 const actionAppearance: Record<string, ActionAppearance> = {
   task: {
     icon: ListTodo,
@@ -29,7 +35,7 @@ const actionAppearance: Record<string, ActionAppearance> = {
   goal: {
     icon: Goal,
     description: "Добавить новое направление движения.",
-    isAvailable: false,
+    isAvailable: true,
   },
   note: {
     icon: NotebookPen,
@@ -43,8 +49,22 @@ export function QuickActionsPanel({
   isOpen,
   onClose,
 }: QuickActionsPanelProps) {
+  const [activeView, setActiveView] =
+    useState<ActiveView>("menu");
+
   if (!isOpen) {
     return null;
+  }
+
+  function closePanel() {
+    setActiveView("menu");
+    onClose();
+  }
+
+  function handleAction(type: string) {
+    if (type === "goal") {
+      setActiveView("goal");
+    }
   }
 
   return (
@@ -52,74 +72,100 @@ export function QuickActionsPanel({
       <button
         aria-label="Закрыть быстрые действия"
         className="absolute inset-0 bg-slate-950/40 backdrop-blur-sm"
-        onClick={onClose}
+        onClick={closePanel}
         type="button"
       />
 
-      <section className="absolute inset-x-0 bottom-0 rounded-t-[2rem] bg-white p-5 shadow-2xl sm:inset-y-0 sm:left-auto sm:w-[420px] sm:rounded-none sm:p-7">
+      <section className="absolute inset-x-0 bottom-0 max-h-[92vh] overflow-y-auto rounded-t-[2rem] bg-white p-5 shadow-2xl sm:inset-y-0 sm:left-auto sm:w-[440px] sm:max-h-none sm:rounded-none sm:p-7">
         <header className="flex items-start justify-between gap-4">
-          <div>
-            <p className="text-sm font-medium text-slate-500">
-              Quick Add
-            </p>
-            <h2 className="mt-1 text-2xl font-semibold tracking-tight text-slate-950">
-              Что добавить?
-            </h2>
+          <div className="flex min-w-0 items-start gap-3">
+            {activeView !== "menu" && (
+              <button
+                aria-label="Назад"
+                className="mt-0.5 rounded-xl p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-950"
+                onClick={() => setActiveView("menu")}
+                type="button"
+              >
+                <ArrowLeft size={20} />
+              </button>
+            )}
+
+            <div>
+              <p className="text-sm font-medium text-slate-500">
+                Quick Add
+              </p>
+
+              <h2 className="mt-1 text-2xl font-semibold tracking-tight text-slate-950">
+                {activeView === "goal"
+                  ? "Новая цель"
+                  : "Что добавить?"}
+              </h2>
+            </div>
           </div>
 
           <button
             aria-label="Закрыть"
             className="rounded-xl p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-950"
-            onClick={onClose}
+            onClick={closePanel}
             type="button"
           >
             <X size={20} />
           </button>
         </header>
 
-        <div className="mt-8 space-y-3">
-          {actions.map((action) => {
-            const appearance = actionAppearance[action.type];
-            const Icon = appearance?.icon ?? NotebookPen;
-            const isAvailable = appearance?.isAvailable ?? false;
+        {activeView === "goal" ? (
+          <CreateGoalForm
+            onCancel={() => setActiveView("menu")}
+            onSuccess={closePanel}
+          />
+        ) : (
+          <div className="mt-8 space-y-3">
+            {actions.map((action) => {
+              const appearance = actionAppearance[action.type];
+              const Icon = appearance?.icon ?? NotebookPen;
+              const isAvailable =
+                appearance?.isAvailable ?? false;
 
-            return (
-              <button
-                className={[
-                  "flex w-full items-start gap-4 rounded-2xl border p-4 text-left transition",
-                  isAvailable
-                    ? "border-slate-200 hover:border-slate-300 hover:bg-slate-50"
-                    : "cursor-not-allowed border-slate-100 bg-slate-50/70 opacity-70",
-                ].join(" ")}
-                disabled={!isAvailable}
-                key={action.type}
-                type="button"
-              >
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-white text-slate-700 shadow-sm">
-                  <Icon size={20} />
-                </span>
+              return (
+                <button
+                  className={[
+                    "flex w-full items-start gap-4 rounded-2xl border p-4 text-left transition",
+                    isAvailable
+                      ? "border-slate-200 hover:border-slate-300 hover:bg-slate-50"
+                      : "cursor-not-allowed border-slate-100 bg-slate-50/70 opacity-70",
+                  ].join(" ")}
+                  disabled={!isAvailable}
+                  key={action.type}
+                  onClick={() => handleAction(action.type)}
+                  type="button"
+                >
+                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-white text-slate-700 shadow-sm">
+                    <Icon size={20} />
+                  </span>
 
-                <span className="min-w-0 flex-1">
-                  <span className="flex items-center justify-between gap-3">
-                    <span className="font-semibold text-slate-900">
-                      {action.label}
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-center justify-between gap-3">
+                      <span className="font-semibold text-slate-900">
+                        {action.label}
+                      </span>
+
+                      {!isAvailable && (
+                        <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+                          Скоро
+                        </span>
+                      )}
                     </span>
 
-                    {!isAvailable && (
-                      <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
-                        Скоро
-                      </span>
-                    )}
+                    <span className="mt-1 block text-sm leading-6 text-slate-500">
+                      {appearance?.description ??
+                        "Быстрое действие LifeOS."}
+                    </span>
                   </span>
-
-                  <span className="mt-1 block text-sm leading-6 text-slate-500">
-                    {appearance?.description ?? "Быстрое действие LifeOS."}
-                  </span>
-                </span>
-              </button>
-            );
-          })}
-        </div>
+                </button>
+              );
+            })}
+          </div>
+        )}
       </section>
     </div>
   );
