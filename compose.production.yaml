@@ -2,6 +2,7 @@ name: lifeos-production
 
 services:
   backend:
+    image: lifeos-backend-prod
     build:
       context: .
       dockerfile: infrastructure/docker/backend/Dockerfile.prod
@@ -36,6 +37,7 @@ services:
       - lifeos_internal
 
   frontend:
+    image: lifeos-frontend-prod
     build:
       context: .
       dockerfile: infrastructure/docker/frontend/Dockerfile.prod

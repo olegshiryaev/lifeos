@@ -1,5 +1,6 @@
 services:
   backend:
+    image: lifeos-backend-dev
     build:
       context: .
       dockerfile: infrastructure/docker/backend/Dockerfile.dev
@@ -18,6 +19,7 @@ services:
       - redis
 
   frontend:
+    image: lifeos-frontend-dev
     build:
       context: .
       dockerfile: infrastructure/docker/frontend/Dockerfile.dev
