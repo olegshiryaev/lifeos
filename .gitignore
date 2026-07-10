@@ -1,18 +1,57 @@
+# =========================
+# Environment
+# =========================
 .env
+.env.*
+!.env.example
+!frontend/.env.example
+
 .venv/
+venv/
+
+# =========================
+# Python
+# =========================
 __pycache__/
-*.pyc
-*.pyo
-*.pyd
-*.sqlite3
+*.py[cod]
+*$py.class
+
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+.coverage
+htmlcov/
+
+# SQLite
+*.sqlite3
+
+# =========================
+# IDE
+# =========================
 .idea/
 .vscode/
 .DS_Store
 
+# =========================
+# Django
+# =========================
 backend/staticfiles/
 backend/media/
-backend/.pytest_cache/
-backend/.ruff_cache/
+
+# =========================
+# Frontend
+# =========================
+node_modules/
+frontend/node_modules/
+frontend/dist/
+
+# =========================
+# Documentation
+# =========================
+site/
+
+# =========================
+# Temporary files
+# =========================
+*.patch
+*.log
