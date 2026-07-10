@@ -1,0 +1,108 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/backend/Dockerfile.prod
+    container_name: lifeos_backend
+    restart: unless-stopped
+    env_file:
+      - .env.production
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.production
+    expose:
+      - "8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - lifeos_staticfiles:/app/backend/staticfiles
+      - lifeos_media:/app/backend/media
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health/', timeout=5)",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks:
+      - lifeos_internal
+
+  frontend:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/frontend/Dockerfile.prod
+      args:
+        VITE_API_BASE_URL: /api
+    container_name: lifeos_frontend
+    restart: unless-stopped
+    ports:
+      - "${LIFEOS_HTTP_PORT:-8080}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    volumes:
+      - lifeos_staticfiles:/app/staticfiles:ro
+      - lifeos_media:/app/media:ro
+    networks:
+      - lifeos_internal
+
+  postgres:
+    image: postgres:17-alpine
+    container_name: lifeos_postgres
+    restart: unless-stopped
+    env_file:
+      - .env.production
+    volumes:
+      - lifeos_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - lifeos_internal
+
+  redis:
+    image: redis:7-alpine
+    container_name: lifeos_redis
+    restart: unless-stopped
+    command:
+      [
+        "redis-server",
+        "--appendonly",
+        "yes",
+        "--maxmemory",
+        "128mb",
+        "--maxmemory-policy",
+        "allkeys-lru",
+      ]
+    volumes:
+      - lifeos_redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - lifeos_internal
+
+volumes:
+  lifeos_postgres_data:
+  lifeos_redis_data:
+  lifeos_staticfiles:
+  lifeos_media:
+
+networks:
+  lifeos_internal:
+    driver: bridge

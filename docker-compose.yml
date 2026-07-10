@@ -2,7 +2,7 @@ services:
   backend:
     build:
       context: .
-      dockerfile: infrastructure/docker/backend/Dockerfile
+      dockerfile: infrastructure/docker/backend/Dockerfile.dev
     container_name: lifeos_backend
     command: python backend/manage.py runserver 0.0.0.0:8000
     volumes:
@@ -20,7 +20,7 @@ services:
   frontend:
     build:
       context: .
-      dockerfile: infrastructure/docker/frontend/Dockerfile
+      dockerfile: infrastructure/docker/frontend/Dockerfile.dev
     container_name: lifeos_frontend
     command: npm run dev -- --host 0.0.0.0
     working_dir: /app/frontend
