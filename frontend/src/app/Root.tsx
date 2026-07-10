@@ -1,9 +1,10 @@
+import { Outlet } from "@tanstack/react-router";
+
 import { AppShell } from "@/app/layout/AppShell";
 import { LoginPage } from "@/features/auth/LoginPage";
 import { useSession } from "@/features/auth/useSession";
-import { HomePage } from "@/features/home/HomePage";
 
-export function App() {
+export function Root() {
   const sessionQuery = useSession();
 
   if (sessionQuery.isPending) {
@@ -26,7 +27,7 @@ export function App() {
 
   return (
     <AppShell user={sessionQuery.data.user}>
-      <HomePage />
+      <Outlet />
     </AppShell>
   );
 }
