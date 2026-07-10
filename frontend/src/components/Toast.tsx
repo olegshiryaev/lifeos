@@ -9,10 +9,13 @@ export function Toast({ message, onClose }: ToastProps) {
   return (
     <div
       aria-live="polite"
-      className="fixed bottom-5 right-5 z-[70] flex max-w-sm items-start gap-3 rounded-2xl border border-emerald-100 bg-white p-4 shadow-2xl"
+      className="fixed bottom-5 right-5 z-[80] flex max-w-sm items-start gap-3 rounded-2xl border border-emerald-100 bg-white p-4 shadow-2xl"
       role="status"
     >
-      <CheckCircle2 className="mt-0.5 shrink-0 text-emerald-500" size={20} />
+      <CheckCircle2
+        className="mt-0.5 shrink-0 text-emerald-500"
+        size={20}
+      />
 
       <p className="min-w-0 flex-1 text-sm font-medium text-slate-800">
         {message}
