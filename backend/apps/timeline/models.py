@@ -14,6 +14,13 @@ class TimelineEvent(BaseModel):
         GOAL_COMPLETED = "goal.completed", "Цель завершена"
         GOAL_CANCELED = "goal.canceled", "Цель отменена"
 
+        TASK_CREATED = "task.created", "Задача создана"
+        TASK_UPDATED = "task.updated", "Задача обновлена"
+        TASK_COMPLETED = "task.completed", "Задача завершена"
+        TASK_DELETED = "task.deleted", "Задача удалена"
+        TASK_MOVED_TO_TODAY = "task.moved_to_today", "Задача перенесена на сегодня"
+        TASK_OVERDUE = "task.overdue", "Задача просрочена"
+
         SYSTEM = "system", "Системное событие"
 
     user = models.ForeignKey(

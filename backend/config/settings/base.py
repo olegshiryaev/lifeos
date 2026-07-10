@@ -39,6 +39,7 @@ INSTALLED_APPS = [
     "apps.timeline.apps.TimelineConfig",
     "apps.planning.apps.PlanningConfig",
     "apps.home.apps.HomeConfig",
+    "apps.tasks.apps.TasksConfig",
 ]
 
 
