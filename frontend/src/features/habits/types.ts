@@ -20,8 +20,18 @@ export interface Habit {
   target_value: string | null;
   unit: string;
   is_active: boolean;
+  completed_today: boolean;
   created_at: string;
   updated_at: string;
+}
+
+export interface HabitEntry {
+  uuid: string;
+  habit_uuid: string;
+  date: string;
+  completed: boolean;
+  completed_at: string;
+  created_at: string;
 }
 
 export interface HabitFormValues {

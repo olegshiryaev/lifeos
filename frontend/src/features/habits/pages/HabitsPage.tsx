@@ -85,6 +85,11 @@ export function HabitsPage() {
           {habitsQuery.data && (
             <HabitList
               habits={habitsQuery.data.results}
+              onCompleted={() =>
+                setSuccessMessage(
+                  "Привычка выполнена сегодня.",
+                )
+              }
               onHabitOpen={setSelectedHabit}
             />
           )}

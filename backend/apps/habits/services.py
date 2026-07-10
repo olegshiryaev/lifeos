@@ -1,8 +1,10 @@
+from datetime import date
 from decimal import Decimal
 
 from django.db import transaction
+from django.utils import timezone
 
-from apps.habits.models import Habit
+from apps.habits.models import Habit, HabitEntry
 from apps.users.models import User
 
 
@@ -154,3 +156,35 @@ class HabitService:
         )
 
         return habit
+
+    @staticmethod
+    @transaction.atomic
+    def complete_habit(
+        *,
+        habit: Habit,
+        entry_date: date | None = None,
+    ) -> tuple[HabitEntry, bool]:
+        target_date = entry_date or timezone.localdate()
+        completed_at = timezone.now()
+
+        entry, created = HabitEntry.objects.get_or_create(
+            habit=habit,
+            date=target_date,
+            defaults={
+                "completed": True,
+                "completed_at": completed_at,
+            },
+        )
+
+        if not created and not entry.completed:
+            entry.completed = True
+            entry.completed_at = completed_at
+            entry.save(
+                update_fields=(
+                    "completed",
+                    "completed_at",
+                    "updated_at",
+                ),
+            )
+
+        return entry, created

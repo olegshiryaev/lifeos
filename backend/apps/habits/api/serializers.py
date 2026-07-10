@@ -1,10 +1,15 @@
 from rest_framework import serializers
 
-from apps.habits.models import Habit
+from apps.habits.models import Habit, HabitEntry
 from apps.habits.services import HabitService
 
 
 class HabitSerializer(serializers.ModelSerializer):
+    completed_today = serializers.BooleanField(
+        read_only=True,
+        default=False,
+    )
+
     class Meta:
         model = Habit
         fields = (
@@ -17,12 +22,14 @@ class HabitSerializer(serializers.ModelSerializer):
             "target_value",
             "unit",
             "is_active",
+            "completed_today",
             "created_at",
             "updated_at",
         )
         read_only_fields = (
             "uuid",
             "is_active",
+            "completed_today",
             "created_at",
             "updated_at",
         )
@@ -64,3 +71,22 @@ class HabitSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError(
                 {"detail": str(error)},
             ) from error
+
+
+class HabitEntrySerializer(serializers.ModelSerializer):
+    habit_uuid = serializers.UUIDField(
+        source="habit.uuid",
+        read_only=True,
+    )
+
+    class Meta:
+        model = HabitEntry
+        fields = (
+            "uuid",
+            "habit_uuid",
+            "date",
+            "completed",
+            "completed_at",
+            "created_at",
+        )
+        read_only_fields = fields

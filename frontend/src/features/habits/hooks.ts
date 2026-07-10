@@ -5,6 +5,7 @@ import {
 } from "@tanstack/react-query";
 
 import {
+  completeHabit,
   createHabit,
   getHabits,
   updateHabit,
@@ -20,6 +21,9 @@ async function invalidateHabitQueries(
     }),
     queryClient.invalidateQueries({
       queryKey: ["home", "dashboard"],
+    }),
+    queryClient.invalidateQueries({
+      queryKey: ["timeline"],
     }),
   ]);
 }
@@ -48,6 +52,17 @@ export function useUpdateHabit(habitUuid: string) {
   return useMutation({
     mutationFn: (payload: UpdateHabitPayload) =>
       updateHabit(habitUuid, payload),
+    onSuccess: async () => {
+      await invalidateHabitQueries(queryClient);
+    },
+  });
+}
+
+export function useCompleteHabit() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: completeHabit,
     onSuccess: async () => {
       await invalidateHabitQueries(queryClient);
     },

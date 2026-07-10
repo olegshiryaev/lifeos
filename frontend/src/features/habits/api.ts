@@ -7,6 +7,7 @@ import {
 import type {
   CreateHabitPayload,
   Habit,
+  HabitEntry,
   PaginatedHabits,
   UpdateHabitPayload,
 } from "./types";
@@ -28,5 +29,14 @@ export function updateHabit(
   return apiPatch<Habit>(
     `/habits/${habitUuid}/`,
     payload,
+  );
+}
+
+export function completeHabit(
+  habitUuid: string,
+): Promise<HabitEntry> {
+  return apiPost<HabitEntry>(
+    `/habits/${habitUuid}/complete/`,
+    {},
   );
 }
