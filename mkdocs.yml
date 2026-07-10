@@ -66,6 +66,11 @@ nav:
       - Манифест: blueprint/manifesto.md
       - Продуктовые принципы: blueprint/product-principles.md
       - Принципы пользовательского опыта: blueprint/experience-principles.md
+      - Архитектурные принципы: blueprint/architecture-principles.md
+      - Инженерные принципы: blueprint/engineering-principles.md
+      - Глоссарий: blueprint/glossary.md
+      - Язык интерфейса: blueprint/design-language.md
+      - Планка качества: blueprint/quality-bar.md
   - Архитектура:
       - Обзор: architecture/index.md
   - ADR:
