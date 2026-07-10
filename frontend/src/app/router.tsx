@@ -7,6 +7,7 @@ import {
 
 import { Root } from "@/app/Root";
 import { HomePage } from "@/features/home/HomePage";
+import { TodayHabitsPage } from "@/features/habits/pages/TodayHabitsPage";
 import { CompletedTasksPage } from "@/features/tasks/pages/CompletedTasksPage";
 import { InboxTasksPage } from "@/features/tasks/pages/InboxTasksPage";
 import { TodayTasksPage } from "@/features/tasks/pages/TodayTasksPage";
@@ -56,6 +57,22 @@ const tasksCompletedRoute = createRoute({
   component: CompletedTasksPage,
 });
 
+const habitsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/habits",
+  beforeLoad: () => {
+    throw redirect({
+      to: "/habits/today",
+    });
+  },
+});
+
+const habitsTodayRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/habits/today",
+  component: TodayHabitsPage,
+});
+
 const routeTree = rootRoute.addChildren([
   homeRoute,
   tasksRoute,
@@ -63,6 +80,8 @@ const routeTree = rootRoute.addChildren([
   tasksInboxRoute,
   tasksUpcomingRoute,
   tasksCompletedRoute,
+  habitsRoute,
+  habitsTodayRoute,
 ]);
 
 export const router = createRouter({

@@ -9,6 +9,7 @@ import {
   ListTodo,
   LogOut,
   Menu,
+  Repeat2,
   Sparkles,
   X,
   type LucideIcon,
@@ -35,7 +36,7 @@ const navigationItems: NavigationItem[] = [
     icon: Home,
   },
   {
-    label: "Сегодня",
+    label: "Задачи на сегодня",
     to: "/tasks/today",
     icon: ListTodo,
   },
@@ -43,6 +44,11 @@ const navigationItems: NavigationItem[] = [
     label: "Inbox",
     to: "/tasks/inbox",
     icon: Inbox,
+  },
+  {
+    label: "Привычки",
+    to: "/habits/today",
+    icon: Repeat2,
   },
   {
     label: "Цели",
@@ -65,7 +71,8 @@ export function AppShell({
   user,
   children,
 }: AppShellProps) {
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] =
+    useState(false);
   const logoutMutation = useLogout();
 
   function handleLogout() {
@@ -131,7 +138,9 @@ export function AppShell({
               <p className="text-sm font-semibold text-slate-900">
                 {user.display_name}
               </p>
-              <p className="text-xs text-slate-500">{user.email}</p>
+              <p className="text-xs text-slate-500">
+                {user.email}
+              </p>
             </div>
 
             <div
@@ -177,7 +186,9 @@ function SidebarContent({
           <p className="text-base font-semibold text-slate-950">
             LifeOS
           </p>
-          <p className="text-xs text-slate-500">Version 0.1</p>
+          <p className="text-xs text-slate-500">
+            Version 0.1
+          </p>
         </div>
       </div>
 
@@ -200,7 +211,9 @@ function SidebarContent({
                 type="button"
               >
                 <Icon size={18} />
-                <span className="flex-1">{item.label}</span>
+                <span className="flex-1">
+                  {item.label}
+                </span>
                 <span className="text-[10px] font-semibold uppercase tracking-wide">
                   Скоро
                 </span>

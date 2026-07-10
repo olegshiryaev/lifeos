@@ -40,6 +40,7 @@ INSTALLED_APPS = [
     "apps.planning.apps.PlanningConfig",
     "apps.home.apps.HomeConfig",
     "apps.tasks.apps.TasksConfig",
+    "apps.habits.apps.HabitsConfig",
 ]
 
 
