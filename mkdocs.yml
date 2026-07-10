@@ -61,6 +61,11 @@ extra_css:
 
 nav:
   - Главная: index.md
+
+  - Видение продукта:
+      - Product Vision: product-vision.md
+      - Философия: philosophy.md
+
   - Blueprint:
       - Обзор: blueprint/index.md
       - Манифест: blueprint/manifesto.md
@@ -75,13 +80,44 @@ nav:
       - Процесс релизов: blueprint/release-process.md
       - Definition of Done: blueprint/definition-of-done.md
       - Что мы не строим: blueprint/what-we-will-not-build.md
+
+  - Продукт:
+      - Home Dashboard: product/home-dashboard.md
+      - Tasks:
+          - Видение: product/tasks-vision.md
+          - Доменная модель: product/tasks-domain-model.md
+          - UX Flow: product/tasks-ux-flow.md
+          - API Contract: product/tasks-api-contract.md
+
   - Архитектура:
-      - Обзор: architecture/index.md
+      - Обзор раздела: architecture/index.md
+      - Общее описание: architecture.md
+      - API Guidelines: api-guidelines.md
+      - Coding Standards: coding-standards.md
+      - Architecture Reviews:
+          - EPIC-002 — Tasks: architecture-reviews/epic-002-tasks.md
+
   - ADR:
       - Обзор: adr/index.md
       - ADR-000 — Основание проекта: adr/ADR-000-project-foundation.md
+      - ADR-001 — Структура проекта: adr/ADR-001-project-structure.md
+      - ADR-002 — Service Layer: adr/ADR-002-service-layer.md
+      - ADR-003 — Структура API: adr/ADR-003-api-structure.md
+
   - EPIC:
       - Обзор: epics/index.md
+      - EPIC-003 — Habits:
+          - Обзор: epics/EPIC-003-habits/README.md
+          - Приёмка Slice 01: epics/EPIC-003-habits/acceptance/slice-01.md
+          - API:
+              - Создание привычки: epics/EPIC-003-habits/api/create-habit.md
+              - Выполнение привычки: epics/EPIC-003-habits/api/complete-habit.md
+              - Привычки на сегодня: epics/EPIC-003-habits/api/today-habits.md
+
+  - Приёмка:
+      - Tasks v0.1: acceptance/tasks-v0.1-acceptance.md
+
   - Релизы:
       - Обзор: releases/index.md
       - Blueprint v1.0: releases/blueprint-v1.0.md
+      - Tasks v0.1: releases/tasks-v0.1.md
