@@ -6,11 +6,13 @@ import {
   X,
 } from "lucide-react";
 
+import { useActiveGoals } from "@/features/goals/hooks";
 import { ApiError } from "@/lib/api";
 
 import {
   useCancelTask,
   useDeleteTask,
+  useReopenTask,
   useUpdateTask,
 } from "../mutations";
 import type {
@@ -23,15 +25,18 @@ interface TaskDetailsPanelProps {
   task: Task | null;
   isOpen: boolean;
   onClose: () => void;
+  onSaved?: () => void;
+  onCancelled?: () => void;
+  onDeleted?: () => void;
 }
 
 function getErrorMessage(error: unknown): string {
   if (!(error instanceof ApiError)) {
-    return "Не удалось сохранить изменения.";
+    return "Не удалось выполнить действие.";
   }
 
   if (!error.payload || typeof error.payload !== "object") {
-    return "Не удалось сохранить изменения.";
+    return "Не удалось выполнить действие.";
   }
 
   const messages = Object.values(error.payload).flatMap((value) => {
@@ -44,30 +49,32 @@ function getErrorMessage(error: unknown): string {
     return typeof value === "string" ? [value] : [];
   });
 
-  return messages[0] ?? "Не удалось сохранить изменения.";
+  return messages[0] ?? "Не удалось выполнить действие.";
 }
 
 export function TaskDetailsPanel({
   task,
   isOpen,
   onClose,
+  onSaved,
+  onCancelled,
+  onDeleted,
 }: TaskDetailsPanelProps) {
-  const [title, setTitle] = useState(task?.title ?? "");
-  const [description, setDescription] = useState(
-    task?.description ?? "",
-  );
-  const [priority, setPriority] = useState<TaskPriority>(
-    task?.priority ?? "medium",
-  );
-  const [status, setStatus] = useState<TaskStatus>(
-    task?.status ?? "inbox",
-  );
-  const [dueDate, setDueDate] = useState(task?.due_date ?? "");
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [priority, setPriority] =
+    useState<TaskPriority>("medium");
+  const [status, setStatus] =
+    useState<TaskStatus>("inbox");
+  const [dueDate, setDueDate] = useState("");
+  const [goalUuid, setGoalUuid] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
 
+  const goalsQuery = useActiveGoals();
   const updateMutation = useUpdateTask(task?.uuid ?? "");
   const cancelMutation = useCancelTask();
   const deleteMutation = useDeleteTask();
+  const reopenMutation = useReopenTask();
 
   useEffect(() => {
     if (!task) {
@@ -79,6 +86,7 @@ export function TaskDetailsPanel({
     setPriority(task.priority);
     setStatus(task.status);
     setDueDate(task.due_date ?? "");
+    setGoalUuid(task.goal?.uuid ?? "");
     setConfirmDelete(false);
   }, [task]);
 
@@ -109,11 +117,11 @@ export function TaskDetailsPanel({
   }
 
   const currentTask = task;
-
   const isBusy =
     updateMutation.isPending ||
     cancelMutation.isPending ||
-    deleteMutation.isPending;
+    deleteMutation.isPending ||
+    reopenMutation.isPending;
 
   async function handleSubmit(
     event: React.FormEvent<HTMLFormElement>,
@@ -127,7 +135,9 @@ export function TaskDetailsPanel({
         priority,
         status,
         due_date: dueDate || null,
+        goal_uuid: goalUuid || null,
       });
+      onSaved?.();
       onClose();
     } catch {
       // Ошибка отображается через mutation state.
@@ -135,14 +145,43 @@ export function TaskDetailsPanel({
   }
 
   async function handleCancelTask() {
-    await cancelMutation.mutateAsync(currentTask.uuid);
-    onClose();
+    try {
+      await cancelMutation.mutateAsync(currentTask.uuid);
+      onCancelled?.();
+      onClose();
+    } catch {
+      // Ошибка отображается через mutation state.
+    }
   }
 
   async function handleDeleteTask() {
-    await deleteMutation.mutateAsync(currentTask.uuid);
-    onClose();
+    try {
+      await deleteMutation.mutateAsync(currentTask.uuid);
+      onDeleted?.();
+      onClose();
+    } catch {
+      // Ошибка отображается через mutation state.
+    }
   }
+
+  async function handleReopenTask() {
+    try {
+      await reopenMutation.mutateAsync({
+        taskUuid: currentTask.uuid,
+        status: "inbox",
+      });
+      onSaved?.();
+      onClose();
+    } catch {
+      // Ошибка отображается через mutation state.
+    }
+  }
+
+  const actionError =
+    updateMutation.error ??
+    cancelMutation.error ??
+    deleteMutation.error ??
+    reopenMutation.error;
 
   return (
     <div className="fixed inset-0 z-[60]">
@@ -213,11 +252,39 @@ export function TaskDetailsPanel({
 
           <label className="block">
             <span className="mb-2 block text-sm font-medium text-slate-700">
+              Цель
+            </span>
+
+            <select
+              className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-slate-400"
+              disabled={goalsQuery.isPending}
+              onChange={(event) => setGoalUuid(event.target.value)}
+              value={goalUuid}
+            >
+              <option value="">Без связи с целью</option>
+
+              {goalsQuery.data?.results.map((goal) => (
+                <option key={goal.uuid} value={goal.uuid}>
+                  {goal.title}
+                </option>
+              ))}
+            </select>
+
+            {goalsQuery.isError && (
+              <p className="mt-2 text-xs text-red-600">
+                Не удалось загрузить список целей.
+              </p>
+            )}
+          </label>
+
+          <label className="block">
+            <span className="mb-2 block text-sm font-medium text-slate-700">
               Статус
             </span>
 
             <select
               className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-slate-400"
+              disabled={currentTask.status === "completed"}
               onChange={(event) =>
                 setStatus(event.target.value as TaskStatus)
               }
@@ -227,10 +294,15 @@ export function TaskDetailsPanel({
               <option value="planned">Запланирована</option>
               <option value="today">Сегодня</option>
               <option value="in_progress">В работе</option>
-              <option value="completed">Завершена</option>
-              <option value="cancelled">Отменена</option>
               <option value="archived">В архиве</option>
             </select>
+
+            {currentTask.status === "completed" && (
+              <p className="mt-2 text-xs text-slate-500">
+                Для завершённой задачи сначала используй действие
+                «Вернуть в Inbox».
+              </p>
+            )}
           </label>
 
           <label className="block">
@@ -268,12 +340,12 @@ export function TaskDetailsPanel({
             </div>
           </label>
 
-          {updateMutation.isError && (
+          {actionError && (
             <div
               className="rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-700"
               role="alert"
             >
-              {getErrorMessage(updateMutation.error)}
+              {getErrorMessage(actionError)}
             </div>
           )}
 
@@ -284,19 +356,21 @@ export function TaskDetailsPanel({
               onClick={onClose}
               type="button"
             >
-              Отмена
+              Закрыть
             </button>
 
-            <button
-              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-slate-950 px-4 py-3 text-sm font-semibold text-white disabled:opacity-60"
-              disabled={isBusy || !title.trim()}
-              type="submit"
-            >
-              {updateMutation.isPending && (
-                <LoaderCircle className="animate-spin" size={18} />
-              )}
-              Сохранить
-            </button>
+            {currentTask.status !== "completed" && (
+              <button
+                className="inline-flex items-center justify-center gap-2 rounded-2xl bg-slate-950 px-4 py-3 text-sm font-semibold text-white disabled:opacity-60"
+                disabled={isBusy || !title.trim()}
+                type="submit"
+              >
+                {updateMutation.isPending && (
+                  <LoaderCircle className="animate-spin" size={18} />
+                )}
+                Сохранить
+              </button>
+            )}
           </div>
         </form>
 
@@ -306,16 +380,32 @@ export function TaskDetailsPanel({
           </p>
 
           <div className="mt-3 space-y-3">
-            {task.status !== "cancelled" && (
+            {currentTask.status === "completed" && (
               <button
                 className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-left text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
                 disabled={isBusy}
-                onClick={handleCancelTask}
+                onClick={handleReopenTask}
                 type="button"
               >
-                Отменить задачу
+                {reopenMutation.isPending
+                  ? "Возвращаем…"
+                  : "Вернуть в Inbox"}
               </button>
             )}
+
+            {currentTask.status !== "cancelled" &&
+              currentTask.status !== "completed" && (
+                <button
+                  className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-left text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+                  disabled={isBusy}
+                  onClick={handleCancelTask}
+                  type="button"
+                >
+                  {cancelMutation.isPending
+                    ? "Отменяем…"
+                    : "Отменить задачу"}
+                </button>
+              )}
 
             {!confirmDelete ? (
               <button
@@ -349,7 +439,9 @@ export function TaskDetailsPanel({
                     onClick={handleDeleteTask}
                     type="button"
                   >
-                    Да, удалить
+                    {deleteMutation.isPending
+                      ? "Удаляем…"
+                      : "Да, удалить"}
                   </button>
                 </div>
               </div>
