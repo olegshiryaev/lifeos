@@ -25,3 +25,10 @@ export interface Goal {
   created_at: string;
   updated_at: string;
 }
+
+export interface PaginatedGoals {
+  count: number;
+  next: string | null;
+  previous: string | null;
+  results: Goal[];
+}
