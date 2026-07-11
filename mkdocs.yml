@@ -121,3 +121,6 @@ nav:
       - Обзор: releases/index.md
       - Blueprint v1.0: releases/blueprint-v1.0.md
       - Tasks v0.1: releases/tasks-v0.1.md
+
+  - Платформа:
+      - LifeOS CLI: platform/cli.md
