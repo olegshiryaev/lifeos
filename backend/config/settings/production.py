@@ -1,5 +1,4 @@
 import os
-from pathlib import Path
 
 from .base import *  # noqa: F403
 from .base import BASE_DIR, MIDDLEWARE
