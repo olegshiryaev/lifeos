@@ -145,6 +145,8 @@ jobs:
     needs:
       - backend
       - frontend
+    env:
+      LIFEOS_ENV_FILE: .env.production.example
 
     steps:
       - name: Checkout repository
