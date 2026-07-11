@@ -8,7 +8,7 @@ services:
       dockerfile: infrastructure/docker/backend/Dockerfile.prod
     restart: unless-stopped
     env_file:
-      - .env.production
+      - ${LIFEOS_ENV_FILE:-.env.production}
     environment:
       DJANGO_SETTINGS_MODULE: config.settings.production
     expose:
@@ -59,7 +59,7 @@ services:
     image: postgres:17-alpine
     restart: unless-stopped
     env_file:
-      - .env.production
+      - ${LIFEOS_ENV_FILE:-.env.production}
     volumes:
       - lifeos_postgres_data:/var/lib/postgresql/data
     healthcheck:
